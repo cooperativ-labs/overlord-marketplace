@@ -4,20 +4,15 @@ A Git-backed plugin marketplace for Codex and Claude Code, maintained by the Ove
 project. You install and explicitly refresh ecosystem plugins with each host's native
 commands, without hand-editing a personal marketplace file or downloading ZIPs.
 
-> **Published: Knowledgebase 0.1.2.** First installation and unchanged refresh from the
-> public GitHub marketplace passed in disposable Codex CLI and Claude Code CLI profiles
-> on 2026-10-27. Installed versions, package hashes and MCP endpoint registrations matched
-> the release lock. Authenticated skill execution is a separate acceptance check;
-> see [RELEASING.md](RELEASING.md#last-verified) for evidence and scope limits.
-
 ## Supported scope
 
 | | v1 |
 | --- | --- |
-| Marketplace name | `Overlord` (case-sensitive; `@overlord` does not work) |
-| Plugins | Knowledgebase (`knowledgebase@Overlord`) |
+| Marketplace name | `Overlord` (case-sensitive) |
+| Plugins | Knowledgebase (`knowledgebase@Overlord`) and Scribe (`scribe@Overlord`) |
 | Hosts | Codex CLI and Claude Code CLI |
-| Not covered | Codex desktop app and Claude Desktop chat (not verified), claude.ai organization catalogs, Overlord's own plugin, Scribe |
+
+See [RELEASING.md](RELEASING.md#last-verified) for release and client verification.
 
 The Overlord plugin itself is still installed with `ovld agent-setup`, not from this
 marketplace. Knowledgebase also works as a plain MCP connection without any plugin. The
@@ -34,19 +29,25 @@ hand.
 codex plugin marketplace add cooperativ-labs/overlord-marketplace
 claude plugin marketplace add cooperativ-labs/overlord-marketplace
 
-# Install
+# Knowledgebase
 codex plugin add knowledgebase@Overlord
 claude plugin install knowledgebase@Overlord --scope user
+
+# Scribe
+codex plugin add scribe@Overlord
+claude plugin install scribe@Overlord --scope user
 ```
 
-To browse before installing, use `codex plugin list --available --json` or
-`claude plugin list --available --json`. An available entry is not an installed copy.
+To see which plugins the Marketplace currently offers, use
+`codex plugin list --available --json` or `claude plugin list --available --json`.
+Each plugin appears after its first release PR merges.
 
-**Start a fresh session after installing.** Start a new Codex session (restart the
-desktop app if you use it) and restart Claude Code. Sessions that are already running
-keep their previous skills and MCP configuration.
+**Start a fresh session after installing.** Start a new Codex session or restart Claude
+Code. Running sessions keep their previous skills and MCP configuration.
 
-## Sign-in and what the plugin can reach
+## Sign in
+
+### Knowledgebase
 
 - The plugin registers one remote MCP server: `knowledgebase` at
   `https://knowledge.chaselubitz.com/mcp`. It contains skills and that server
@@ -59,6 +60,17 @@ keep their previous skills and MCP configuration.
 - Reinstalling under a new plugin id can ask you to sign in or approve tools again.
   Per-tool approvals are not guaranteed to carry over from an old id.
 
+### Scribe
+
+Open **Settings → Assistants → Scribe Relay** in [Scribe for Mac](https://scribe.ovld.ai/).
+Select **Connect This Mac**, then **Get Link Code**. When the CLI opens the Scribe
+consent page, enter the one-time code there. Keep Scribe running on the Mac that
+holds your transcripts.
+
+The plugin registers `scribe` at `https://scribe.ovld.ai/mcp` and includes the
+`scribe-transcripts` skill. It can search and read transcripts from the linked
+library. It has read-only access to transcript text.
+
 ## Update
 
 Updates arrive only when you ask for them:
@@ -68,6 +80,7 @@ codex plugin marketplace upgrade Overlord
 
 claude plugin marketplace update Overlord
 claude plugin update knowledgebase@Overlord --scope user
+claude plugin update scribe@Overlord --scope user
 ```
 
 - **Codex:** `marketplace upgrade` refreshes the catalog and moves the installed plugin to
@@ -88,6 +101,15 @@ A release reaches you only after a reviewed change is merged here *and* you run 
 commands above.
 
 ## Verify the installed version
+
+### Scribe
+
+Look for `scribe@Overlord` in the installed plugin list and check the
+`scribe` MCP endpoint. In Claude Code, `claude plugin details scribe` also lists the
+transcript skill. Compare the installed version with the Scribe lock in `sources/`
+on `main`.
+
+### Knowledgebase
 
 ```sh
 # Codex: knowledgebase@Overlord installed, enabled, expected version
@@ -116,7 +138,7 @@ ls "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/cache/Overlord/knowledgebase/"
 `[mcp_servers.knowledgebase]` in Codex, or `claude mcp add`) while the plugin is installed.
 The plugin already registers it, and a second registration duplicates every tool.
 
-## Moving from an earlier install
+## Moving from an earlier Knowledgebase install
 
 You do this yourself. Nothing in this repository changes your installed plugins. These
 steps keep every unrelated plugin, marketplace and server.
@@ -179,8 +201,8 @@ Then reinstall, and verify in a fresh session. This emergency path has not been 
 
 ## Troubleshooting
 
-- **`plugin not found` for `knowledgebase@overlord`:** the marketplace name is `Overlord`,
-  with a capital O.
+- **`plugin not found`:** use `@Overlord` with a capital O. Refresh the Marketplace
+  and check the available plugin list.
 - **Every Knowledgebase tool appears twice:** two registrations are active (an old plugin
   id, or a standalone server). Repeat steps 2–4 of the migration.
 - **New skills are missing after an update:** start a fresh session (Codex) or restart
