@@ -22,7 +22,7 @@ import { ingest } from './ingest.mjs';
 
 // Plugins the native smoke harness (scripts/smoke.sh) knows how to install and check.
 // A released plugin outside this list fails CI instead of being skipped.
-export const SMOKE_PLUGINS = Object.freeze(['knowledgebase']);
+export const SMOKE_PLUGINS = Object.freeze(['knowledgebase', 'scribe']);
 export const SYNC_PREFIX = 'sync/';
 const MARKER = 'overlord-ingest:v1';
 const MAX_BODY = 60_000;

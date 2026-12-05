@@ -21,7 +21,7 @@ The full plan is Overlord `planning/feature-plans/coo-1232-git-plugin-marketplac
 
 ## Supported scope
 
-The v1 candidate targets Knowledgebase for Codex CLI and Claude Code CLI under the
+The marketplace targets Knowledgebase and Scribe for Codex CLI and Claude Code CLI under the
 marketplace name `Overlord`. Authenticated runtime acceptance is still pending for both;
 desktop support is unverified, and no public installation is claimed yet.
 Adding a plugin needs:
@@ -32,13 +32,14 @@ Adding a plugin needs:
 - a new surface policy if its package contains anything beyond skills and remote HTTPS
   MCP servers.
 
-Overlord's own plugin and Scribe are out of scope until they publish release artifacts and
-their policies exist.
+Scribe publishes both archives on its relay and uses the existing remote HTTPS policy.
+Its plugin reads the library linked through Scribe for Mac.
 
 ## Release workflow
 
-1. **Release upstream.** Bump the plugin version (Knowledgebase: `serverInfo().version`)
-   and deploy. Every content change needs a higher version: ingest refuses changed
+1. **Release upstream.** Bump the plugin version (Knowledgebase: `serverInfo().version`,
+   Scribe: `Integrations/scribe/package.json` version)
+   and deploy the upstream service. Every content change needs a higher version: ingest refuses changed
    packages, or a changed source pointer, at the same version.
 2. **Ingest.** [`ingest.yml`](.github/workflows/ingest.yml) opens or updates the PR
    `knowledgebase <old> → <new>` from branch `sync/knowledgebase`. Triggers:

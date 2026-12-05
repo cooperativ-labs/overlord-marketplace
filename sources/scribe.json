@@ -1,0 +1,46 @@
+{
+  "$schema": "../schemas/source.schema.json",
+  "schemaVersion": 1,
+  "plugin": "scribe",
+  "deploymentUrl": "https://scribe.ovld.ai",
+  "index": "/plugins/index.json",
+  "surfacePolicy": "remote-http-mcp-only",
+  "hosts": {
+    "codex": {
+      "indexField": "codex.plugin_package",
+      "zipRoot": "scribe/",
+      "target": "plugins/codex/scribe",
+      "manifest": "plugin.json",
+      "catalogEntry": {
+        "policy": {
+          "installation": "AVAILABLE",
+          "authentication": "ON_INSTALL"
+        },
+        "category": "Productivity"
+      }
+    },
+    "claude-code": {
+      "indexField": "claude.claude_code.plugin_package",
+      "zipRoot": "",
+      "target": "plugins/claude-code/scribe",
+      "manifest": ".claude-plugin/plugin.json",
+      "catalogEntry": {
+        "description": "Find and read meeting transcripts from your linked Scribe for Mac library.",
+        "category": "productivity"
+      }
+    }
+  },
+  "allowedMcpOrigins": [
+    "https://scribe.ovld.ai"
+  ],
+  "allowedMcpUrls": [
+    "https://scribe.ovld.ai/mcp"
+  ],
+  "expectedMcpServers": [
+    "scribe"
+  ],
+  "maxArtifactBytes": 5000000,
+  "maxExpandedBytes": 20000000,
+  "maxFileBytes": 2000000,
+  "maxEntries": 500
+}

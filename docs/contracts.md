@@ -15,7 +15,7 @@ Authoritative plan: Overlord `planning/feature-plans/coo-1232-git-plugin-marketp
 | Marketplace name | `Overlord` in both catalogs. Case-sensitive: `@overlord` does not resolve. |
 | Hosts | `codex` (Codex CLI; desktop unverified) and `claude-code` (Claude Code CLI). |
 | Plugins | `knowledgebase` only. Overlord's own plugin and Scribe are out of scope. |
-| Plugin ids | `knowledgebase@Overlord` in both hosts. |
+| Plugin ids | `knowledgebase@Overlord` and `scribe@Overlord` in both hosts. |
 | Surface policy | `remote-http-mcp-only`: skills, static assets and remote HTTPS MCP servers. |
 
 ## Ownership
@@ -81,6 +81,15 @@ same release version. A deployment URL change needs a higher upstream version
 | Claude artifact | index `claude.claude_code.plugin_package`, ZIP root `""`, manifest `.claude-plugin/plugin.json` |
 | MCP server | name `knowledgebase`, URL `https://knowledge.chaselubitz.com/mcp` |
 | Limits | artifact 5,000,000 B; expanded 20,000,000 B; file 2,000,000 B; 500 entries |
+
+### Scribe values
+
+| Field | Value |
+| --- | --- |
+| Deployment | `https://scribe.ovld.ai`, index `/plugins/index.json` |
+| Codex artifact | index `codex.plugin_package`, ZIP root `scribe/`, manifest `plugin.json` |
+| Claude artifact | index `claude.claude_code.plugin_package`, ZIP root `""`, manifest `.claude-plugin/plugin.json` |
+| MCP server | name `scribe`, URL `https://scribe.ovld.ai/mcp` |
 
 ## MCP identity
 

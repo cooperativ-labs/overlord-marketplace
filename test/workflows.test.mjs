@@ -140,7 +140,7 @@ test('ci.mjs writes step outputs and rejects unknown commands', async () => {
     const out = join(dir, 'out');
     const cli = (args, env = {}) => spawnSync(process.execPath, [join(REPO_ROOT, 'scripts/ci.mjs'), ...args], {cwd: REPO_ROOT, encoding: 'utf8', env: {...process.env, GITHUB_OUTPUT: out, ...env}});
     assert.equal(cli(['resolve-plugins', '--event', 'workflow_dispatch'], {PLUGIN_REQUEST: 'all'}).status, 0);
-    assert.equal(readFileSync(out, 'utf8'), 'plugins=["knowledgebase"]\n');
+    assert.equal(readFileSync(out, 'utf8'), 'plugins=["knowledgebase","scribe"]\n');
     assert.equal(cli(['resolve-plugins', '--event', 'workflow_dispatch'], {PLUGIN_REQUEST: '../x'}).status, 1);
     assert.equal(cli(['nope']).status, 2);
     assert.equal(cli(['prepare', '--plugins', '["../x"]', '--out', dir]).status, 1);

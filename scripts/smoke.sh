@@ -1,14 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
 if [[ ${OVERLORD_SMOKE_CLEAN:-} != 1 ]]; then
-  exec env -i PATH="$PATH" OVERLORD_SMOKE_CLEAN=1 /bin/bash "$0" "$@"
+  exec env -i PATH="$PATH" OVERLORD_SMOKE_CLEAN=1 OVERLORD_SMOKE_TMPDIR="${OVERLORD_SMOKE_TMPDIR:-/tmp}" /bin/bash "$0" "$@"
 fi
 if [[ $# -ne 1 && ! ( $# -eq 3 && $2 == --upgrade-from ) ]]; then
   echo 'usage: smoke.sh <repo-dir> [--upgrade-from <commit>]' >&2; exit 2
 fi
 repo=$(cd "$1" && pwd -P)
 scriptdir=$(cd "$(dirname "$0")" && pwd -P)
-root=$(mktemp -d /tmp/overlord-smoke.XXXXXXXX)
+plugin=${OVERLORD_SMOKE_PLUGIN:-}
+if [[ -z "$plugin" ]]; then
+  found=0
+  for id in knowledgebase scribe; do
+    if [[ -f "$repo/sources/$id.lock.json" ]]; then
+      found=1
+      OVERLORD_SMOKE_PLUGIN="$id" bash "$0" "$@"
+    fi
+  done
+  [[ $found == 1 ]] || { echo 'candidate has no supported plugin release' >&2; exit 2; }
+  exit 0
+fi
+root=$(mktemp -d "${OVERLORD_SMOKE_TMPDIR:-/tmp}/overlord-smoke.XXXXXXXX")
 trap 'rm -rf "$root"' EXIT
 mkdir -p "$root/home" "$root/work" "$root/candidate" "$root/base" "$root/snapshot" "$root/home/.config" "$root/home/.cache" "$root/home/.local/share"
 export HOME="$root/home" CODEX_HOME="$root/home/.codex" CLAUDE_CONFIG_DIR="$root/home/.claude"
@@ -32,7 +44,7 @@ for name in ('.agents/plugins/marketplace.json','.claude-plugin/marketplace.json
 PY
 }
 copy_candidate "$repo" "$root/candidate"
-test -f "$root/candidate/sources/knowledgebase.lock.json" || { echo 'candidate has no Knowledgebase release' >&2; exit 2; }
+test -f "$root/candidate/sources/$plugin.lock.json" || { echo 'candidate has no requested plugin release' >&2; exit 2; }
 base_present=0
 if [[ $# -eq 3 ]]; then
   # Resolve a commit and archive it without using the caller's working tree.
@@ -40,7 +52,7 @@ if [[ $# -eq 3 ]]; then
   mkdir "$root/archive"
   git -C "$repo" archive "$base" | tar -xf - -C "$root/archive"
   copy_candidate "$root/archive" "$root/base"
-  if [[ -f "$root/base/sources/knowledgebase.lock.json" ]]; then base_present=1; fi
+  if [[ -f "$root/base/sources/$plugin.lock.json" ]]; then base_present=1; fi
 fi
 if [[ $base_present == 1 ]]; then cp -R "$root/base/." "$root/snapshot/"; else cp -R "$root/candidate/." "$root/snapshot/"; fi
 (cd "$root/snapshot" && git init -q -b main && git add . && git -c user.name=Smoke -c user.email=smoke@example.invalid commit -qm initial)
@@ -78,21 +90,21 @@ claude plugin marketplace list --json > "$root/claude-marketplaces-before.json"
 cp "$CLAUDE_CONFIG_DIR/settings.json" "$root/settings-before.json"
 cp "$CLAUDE_CONFIG_DIR/.claude.json" "$root/claude-config-before.json"
 codex plugin marketplace add https://github.com/cooperativ-labs/overlord-marketplace.git --json
-codex plugin add knowledgebase@Overlord
+codex plugin add "$plugin@Overlord"
 claude plugin marketplace add https://github.com/cooperativ-labs/overlord-marketplace.git
-claude plugin install knowledgebase@Overlord
+claude plugin install "$plugin@Overlord"
 check() {
   codex plugin list --json > "$root/codex-list.json"
   codex mcp list --json > "$root/codex-mcp.json"
   claude plugin list --json > "$root/claude-list.json"
-  claude plugin details knowledgebase > "$root/claude-details.txt"
-  python3 "$scriptdir/smoke-verify.py" "$root" "$1"
+  claude plugin details "$plugin" > "$root/claude-details.txt"
+  python3 "$scriptdir/smoke-verify.py" "$root" "$1" "$plugin"
 }
 check "$expected"
 claude plugin validate "$expected"
-cache=$(python3 - "$root/claude-list.json" <<'PY'
+cache=$(python3 - "$root/claude-list.json" "$plugin" <<'PY'
 import json,sys
-print(next(x['installPath'] for x in json.load(open(sys.argv[1])) if x['id']=='knowledgebase@Overlord'))
+print(next(x['installPath'] for x in json.load(open(sys.argv[1])) if x['id']==sys.argv[2]+'@Overlord'))
 PY
 )
 claude plugin validate "$cache"
@@ -103,12 +115,12 @@ if [[ $base_present == 1 ]]; then
 fi
 codex plugin marketplace upgrade Overlord
 claude plugin marketplace update Overlord
-claude plugin update knowledgebase@Overlord
+claude plugin update "$plugin@Overlord"
 check "$root/candidate"
-python3 - "$root" <<'PY'
+python3 - "$root" "$plugin" <<'PY'
 import pathlib,sys
-r=pathlib.Path(sys.argv[1])
-for host,path in [('Codex',r/'home/.codex/plugins/cache/Overlord/knowledgebase'),('Claude',r/'home/.claude/plugins/cache/Overlord/knowledgebase')]:
+r=pathlib.Path(sys.argv[1]); plugin=sys.argv[2]
+for host,path in [('Codex',r/'home/.codex/plugins/cache/Overlord'/plugin),('Claude',r/'home/.claude/plugins/cache/Overlord'/plugin)]:
     print(f'{host} cache directories (not active registration counts):', sorted(x.name for x in path.iterdir() if x.is_dir()))
 PY
 # Repeating refresh must leave the same active version and content.
@@ -118,7 +130,7 @@ cp "$root/claude-list.json" "$root/claude-first-refresh.json"
 cp "$CLAUDE_CONFIG_DIR/settings.json" "$root/settings-first-refresh.json"
 codex plugin marketplace upgrade Overlord
 claude plugin marketplace update Overlord
-claude plugin update knowledgebase@Overlord
+claude plugin update "$plugin@Overlord"
 check "$root/candidate"
 python3 - "$root" <<'PY'
 import json,pathlib,sys
@@ -162,6 +174,7 @@ for host in ('codex','claude'):
 print('Unrelated marketplace registrations preserved')
 PY
 claude mcp get unrelated | grep -F 'https://unrelated.invalid/mcp'
+if [[ $plugin != knowledgebase ]]; then exit 0; fi
 # Migration has its own profiles so the preservation fixture stays independent.
 export HOME="$root/migration" CODEX_HOME="$root/migration/.codex" CLAUDE_CONFIG_DIR="$root/migration/.claude"
 export XDG_CONFIG_HOME="$root/migration/.config" XDG_CACHE_HOME="$root/migration/.cache" XDG_DATA_HOME="$root/migration/.local/share"

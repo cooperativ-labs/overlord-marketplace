@@ -1,16 +1,19 @@
-// Offline validation of the deliberately limited v1 Knowledgebase package surface.
+// Offline validation of the deliberately limited remote MCP package surface.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { treeDigest } from './digest.mjs';
 import { parseSemver } from './semver.mjs';
 
-const skills = ['feature-handoff', 'feature-ranking', 'knowledgebase'];
+const skillsByPlugin = new Map([
+  ['knowledgebase', ['feature-handoff', 'feature-ranking', 'knowledgebase']],
+  ['scribe', ['scribe-transcripts']],
+]);
 const denied = /^(?:\.env.*|.*\.(?:pem|key|p12)|id_.*|\.npmrc|\.netrc|auth\.json|credentials.*)$/i;
 const secret = /-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[bp]-[A-Za-z0-9-]{20,}|AKIA[0-9A-Z]{16})\b|["']?(?:token|secret|password|apiKey)["']?\s*[:=]\s*["'][A-Za-z0-9+/=_-]{32,}["']/i;
 const forbidden = /^(?:command|args|env|headers|headersHelper|hooks|scripts|lspServers|lsp|apps|app|installer|installCommand|install|package|packages)$/i;
 const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const allowedManifest = new Set(['$schema','name','version','description','displayName','author','homepage','repository','license','keywords','skills','mcpServers','extensions','interface']);
-const allowedInterface = new Set(['displayName','shortDescription','longDescription','developerName','category','capabilities','websiteURL','privacyPolicyURL','termsOfServiceURL','defaultPrompt','brandColor','composerIcon','logo','screenshots','icon']);
+const allowedInterface = new Set(['displayName','shortDescription','longDescription','developerName','category','capabilities','websiteURL','privacyPolicyURL','termsOfServiceURL','supportURL','defaultPrompt','brandColor','composerIcon','logo','screenshots','icon']);
 
 export async function verifyPackage(root, host, source, lock) {
   const errors = [];
@@ -36,6 +39,8 @@ export async function verifyPackage(root, host, source, lock) {
   const manifestPath = source.hosts[host].manifest;
   const manifest = json(manifestPath);
   const sets = new Map();
+  const skills = skillsByPlugin.get(source.plugin);
+  if (!skills) { fail(`no reviewed skill policy for ${source.plugin}`); return { errors, skills: sets }; }
   for (const name of skills) {
     const p = `skills/${name}/SKILL.md`, file = files.get(p);
     if (!file) { fail(`missing skill ${p}`); continue; }
