@@ -1,0 +1,46 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "scribe",
+  "version": "0.1.0",
+  "description": "Read your Scribe meeting transcripts and turn them into grounded summaries, decisions and action items.",
+  "author": {
+    "name": "Cooperativ Labs",
+    "url": "https://scribe.ovld.ai/"
+  },
+  "homepage": "https://scribe.ovld.ai/",
+  "repository": "https://github.com/cooperativ-labs/Scribe",
+  "license": "UNLICENSED",
+  "keywords": [
+    "scribe",
+    "transcripts",
+    "meetings",
+    "notes",
+    "mcp"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Scribe",
+        "shortDescription": "Summarize your Scribe meetings",
+        "longDescription": "Ask ChatGPT about the meetings you recorded with Scribe for Mac. Find recent meetings, search transcripts by topic or speaker, and turn timestamped conversations into summaries, decisions and action items that cite when each thing was said.\n\nYour transcripts stay on your Mac. Scribe connects out to its relay, and a connection reads only the library whose owner approved it with a one-time link code from Scribe. Access is read-only: ChatGPT cannot change or delete transcripts, and recording audio is never shared. Disconnect at any time from Scribe → Settings → Assistants.\n\nRequires Scribe for Mac (free, macOS 15 or later on Apple silicon) running on the Mac that holds your transcripts.",
+        "developerName": "Cooperativ Labs",
+        "category": "Productivity",
+        "capabilities": [
+          "Read"
+        ],
+        "websiteURL": "https://scribe.ovld.ai/",
+        "privacyPolicyURL": "https://scribe.ovld.ai/privacy",
+        "termsOfServiceURL": "https://scribe.ovld.ai/terms",
+        "supportURL": "https://scribe.ovld.ai/support",
+        "defaultPrompt": [
+          "Summarize my most recent Scribe meeting with decisions and action items.",
+          "Search my Scribe transcripts for what we decided about the launch date.",
+          "List the action items and owners from my Scribe meetings this week."
+        ],
+        "brandColor": "#5B6CF9",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      }
+    }
+  }
+}
