@@ -13,7 +13,12 @@ const secret = /-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:sk-[A-Za-z0-9_-]{20,}|gh
 const forbidden = /^(?:command|args|env|headers|headersHelper|hooks|scripts|lspServers|lsp|apps|app|installer|installCommand|install|package|packages)$/i;
 const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const allowedManifest = new Set(['$schema','name','version','description','displayName','author','homepage','repository','license','keywords','skills','mcpServers','extensions','interface']);
-const allowedInterface = new Set(['displayName','shortDescription','longDescription','developerName','category','capabilities','websiteURL','privacyPolicyURL','termsOfServiceURL','supportURL','defaultPrompt','brandColor','composerIcon','logo','screenshots','icon']);
+// Claude reads these from .claude-plugin/plugin.json for the plugin's own listing
+// (its icon instead of the marketplace's); Claude Code ignores them at load time.
+const claudeListingUrls = ['documentationUrl','supportUrl','privacyPolicyUrl','termsOfServiceUrl'];
+const claudeListing = new Set(['icon', ...claudeListingUrls]);
+const allowedInterface = new Set(['displayName','shortDescription','longDescription','developerName','category','capabilities','websiteURL','privacyPolicyURL','termsOfServiceURL','supportURL','defaultPrompt','brandColor','composerIcon','logo','logoDark','screenshots','icon']);
+const imageFile = { 'claude-code': /\.(?:png|jpe?g)$/i, codex: /\.(?:png|jpe?g|svg|webp)$/i };
 
 export async function verifyPackage(root, host, source, lock) {
   const errors = [];
@@ -51,7 +56,12 @@ export async function verifyPackage(root, host, source, lock) {
   }
   for (const p of files.keys()) if (/^skills\/[^/]+\/SKILL\.md$/.test(p) && !skills.includes(p.split('/')[1])) fail(`unexpected skill ${p}`);
   if (!object(manifest)) { fail('manifest must be an object'); return { errors, skills: sets }; }
-  for (const key of Object.keys(manifest)) if (!allowedManifest.has(key)) fail(`unsupported manifest field ${key}`);
+  for (const key of Object.keys(manifest)) if (!allowedManifest.has(key) && !(host === 'claude-code' && claudeListing.has(key))) fail(`unsupported manifest field ${key}`);
+  const image = (path, field) => { const p = ref(path); if (p && !imageFile[host].test(p)) fail(`${field} must reference a ${host === 'claude-code' ? 'PNG or JPEG' : 'PNG, JPEG, SVG or WebP'} image: ${path}`); };
+  if (host === 'claude-code') {
+    if (manifest.icon !== undefined) image(manifest.icon, 'icon');
+    for (const k of claudeListingUrls) if (manifest[k] !== undefined && (typeof manifest[k] !== 'string' || !/^https:\/\/[^\s]+$/.test(manifest[k]))) fail(`invalid manifest field ${k}`);
+  }
   for (const k of ['description','displayName','homepage','repository','license']) if (manifest[k] !== undefined && typeof manifest[k] !== 'string') fail(`invalid manifest field ${k}`);
   if (manifest.author !== undefined && (!object(manifest.author) || typeof manifest.author.name !== 'string' || Object.keys(manifest.author).some(k => !['name','url','email'].includes(k)))) fail('invalid manifest author');
   if (manifest.keywords !== undefined && (!Array.isArray(manifest.keywords) || manifest.keywords.some(x => typeof x !== 'string'))) fail('invalid manifest keywords');
@@ -77,8 +87,8 @@ export async function verifyPackage(root, host, source, lock) {
       if (!allowedInterface.has(k)) fail(`unsupported interface field ${k}`);
       if (['capabilities','defaultPrompt'].includes(k) && (!Array.isArray(v) || v.some(x => typeof x !== 'string'))) fail(`invalid interface field ${k}`);
       if (!['capabilities','defaultPrompt','screenshots'].includes(k) && typeof v !== 'string') fail(`invalid interface field ${k}`);
-      if (['logo','composerIcon','icon'].includes(k)) ref(v);
-      if (k === 'screenshots') { if (!Array.isArray(v)) fail('screenshots must be an array'); else v.forEach(x => ref(x)); }
+      if (['logo','logoDark','composerIcon','icon'].includes(k)) image(v, `interface.${k}`);
+      if (k === 'screenshots') { if (!Array.isArray(v)) fail('screenshots must be an array'); else v.forEach(x => image(x, 'interface.screenshots')); }
     }
   };
   if (manifest.interface !== undefined) iface(manifest.interface);

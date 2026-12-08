@@ -73,3 +73,29 @@ test('rejects a second convention MCP declaration, executable files and missing 
   await repo.edit('.claude-plugin/marketplace.json', c => {c.plugins[0].source='./missing';});
   assert.match(await errors(repo), /local source .* does not exist/);
 });
+
+test('a Claude package may carry its own listing icon and directory URLs; icons must be local images', async () => {
+  const repo = await fixtureRepo(); await release(repo);
+  const claude = 'plugins/claude-code/knowledgebase';
+  await repo.write(`${claude}/assets/icon.png`, 'image');
+  await repo.edit(`${claude}/.claude-plugin/plugin.json`, x => { x.icon = './assets/icon.png'; x.supportUrl = 'https://knowledge.ovld.ai/support'; });
+  await rehash(repo, 'claude-code'); assert.equal(await errors(repo), '');
+  await repo.edit(`${claude}/.claude-plugin/plugin.json`, x => { x.icon = './assets/missing.png'; });
+  assert.match(await errors(repo), /missing reference \.\/assets\/missing\.png/);
+  await repo.write(`${claude}/assets/icon.svg`, '<svg/>');
+  await repo.edit(`${claude}/.claude-plugin/plugin.json`, x => { x.icon = './assets/icon.svg'; });
+  await rehash(repo, 'claude-code'); assert.match(await errors(repo), /icon must reference a PNG or JPEG image/);
+  await repo.edit(`${claude}/.claude-plugin/plugin.json`, x => { x.icon = './assets/icon.png'; x.supportUrl = 'http://knowledge.ovld.ai/support'; });
+  assert.match(await errors(repo), /invalid manifest field supportUrl/);
+});
+
+test('Claude listing fields stay out of Codex manifests; Codex logos must be images', async () => {
+  const repo = await fixtureRepo(); await release(repo);
+  await repo.edit('plugins/codex/knowledgebase/plugin.json', x => { x.icon = './assets/logo.png'; });
+  await rehash(repo, 'codex'); assert.match(await errors(repo), /unsupported manifest field icon/);
+  await repo.edit('plugins/codex/knowledgebase/plugin.json', x => { delete x.icon; x.extensions['com.openai'].interface.logoDark = './assets/logo.png'; });
+  await rehash(repo, 'codex'); assert.equal(await errors(repo), '');
+  await repo.write('plugins/codex/knowledgebase/assets/logo.txt', 'image');
+  await repo.edit('plugins/codex/knowledgebase/plugin.json', x => { x.extensions['com.openai'].interface.logo = './assets/logo.txt'; });
+  await rehash(repo, 'codex'); assert.match(await errors(repo), /interface\.logo must reference a PNG, JPEG, SVG or WebP image/);
+});

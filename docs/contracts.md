@@ -111,6 +111,25 @@ servers or any `command`, hooks, scripts, `headersHelper`, installer commands, L
 remote package sources and registered app mappings. A plugin that needs one (for example
 Scribe's local server) needs a new surface policy first.
 
+## Plugin icons
+
+Each plugin brings its own icon inside its package. Catalog entries cannot carry one, so a
+plugin without its own icon ends up showing the marketplace's or its owner's branding
+(here the Overlord mark).
+
+| Host | Where the icon is declared | Accepted files |
+| --- | --- | --- |
+| Codex / ChatGPT | `interface.logo`, `interface.composerIcon`, optional `interface.logoDark` and `interface.screenshots` (top-level `interface` or `extensions.com.openai.interface`) | PNG, JPEG, SVG or WebP in the package |
+| Claude | Top-level `icon` in `.claude-plugin/plugin.json`, beside the optional directory URLs `documentationUrl`, `supportUrl`, `privacyPolicyUrl` and `termsOfServiceUrl` | Square PNG or JPEG in the package; URLs must be `https://` |
+
+Every icon path must be a safe `./` reference to a file in the package. The Claude listing
+fields are rejected in a Codex manifest and in any catalog entry. Claude Code ignores
+them at load time; Anthropic's plugin directory reads them for the listing.
+
+The icon a connector shows for its MCP server is separate. It comes from the server's own
+`serverInfo.icons` (MCP 2025-11-25) and its site favicon, both set upstream. Knowledgebase
+and Scribe already send their own.
+
 ## Catalog entries
 
 Catalog entries omit `version`; each host reads it from the package manifest.
