@@ -1,22 +1,22 @@
 {
   "lockVersion": 1,
   "plugin": "knowledgebase",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "sourceSha256": "2ca37d08b261280ef2f5109caa969711d5e026047c331b527e7f43864340a993",
-  "indexSha256": "9c1afbeb8ae561777b13809382e1fca49d3e2367f6de6fdf33ba431b8767aa49",
-  "fetchedAt": "2026-11-21T11:33:27.255Z",
+  "indexSha256": "3085ddd9aee300921feb5d85a6de7cd638f04eba19c143a94da5c34252be25a4",
+  "fetchedAt": "2026-12-08T18:49:56.065Z",
   "hosts": {
     "codex": {
       "url": "https://knowledge.ovld.ai/plugins/knowledgebase-chatgpt.zip",
-      "zipSha256": "406d0104413b2a55e810e135aaf384c05ef5cee0b869d25598dbb3c2bb00780d",
-      "treeSha256": "3368d82b30843f39270e93da9609ebbb40835d4fad0cb6eb23a80ccfd36490e1",
+      "zipSha256": "80e1c782bb4186f491a221c137c77db8409060e0811da8b7c66033bbb370f97d",
+      "treeSha256": "de18ab4bdfe92283dd1685c172272659f2365628a45d4ae7aa0b47d16105cd11",
       "fileCount": 8
     },
     "claude-code": {
       "url": "https://knowledge.ovld.ai/plugins/knowledgebase-claude-code.zip",
-      "zipSha256": "49f22235244c6d6b1bee51fb181758b868f9e4d93ab635c57a30b17d72c8cc9e",
-      "treeSha256": "cdc73cb326687447f2b330d74e5cc67182696e42bf3f2bf22a169a7bd6eee2a4",
-      "fileCount": 6
+      "zipSha256": "312fbdd880567ff1cfafbdfd8eeec48f9e11992e59df9a1d54cf0c1b7f323330",
+      "treeSha256": "7a2a61f16b79c79f402223d9912a82ca9232fd7b9bb57dc8cf154957318c4f11",
+      "fileCount": 7
     }
   }
 }
