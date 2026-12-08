@@ -1,0 +1,19 @@
+{
+  "name": "scribe",
+  "version": "0.1.0",
+  "description": "Read your Scribe meeting transcripts and turn them into grounded summaries, decisions and action items.",
+  "author": {
+    "name": "Cooperativ Labs",
+    "url": "https://scribe.ovld.ai/"
+  },
+  "homepage": "https://scribe.ovld.ai/",
+  "repository": "https://github.com/cooperativ-labs/Scribe",
+  "license": "UNLICENSED",
+  "keywords": [
+    "scribe",
+    "transcripts",
+    "meetings",
+    "notes",
+    "mcp"
+  ]
+}
