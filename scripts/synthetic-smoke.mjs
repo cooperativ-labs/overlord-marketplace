@@ -1,20 +1,17 @@
-import { mkdtemp, mkdir, cp, readFile, writeFile, rm } from 'node:fs/promises';
-import { join, dirname, resolve } from 'node:path';
+import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ingest } from './ingest.mjs';
+import { writeBootstrapFixture } from './lib/bootstrap-fixture.mjs';
 import { sha256Hex } from './lib/sources.mjs';
 const source = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const root = await mkdtemp(join('/tmp', 'marketplace-synthetic-'));
-const env = {PATH: process.env.PATH, HOME: root, GIT_CONFIG_NOSYSTEM:'1', GIT_CONFIG_GLOBAL:'/dev/null', GIT_TERMINAL_PROMPT:'0', GIT_ALLOW_PROTOCOL:'file'};
+const root = await mkdtemp(join(tmpdir(), 'marketplace-synthetic-'));
+const env = {PATH: process.env.PATH, OVERLORD_SMOKE_TMPDIR: root, HOME: root, GIT_CONFIG_NOSYSTEM:'1', GIT_CONFIG_GLOBAL:'/dev/null', GIT_TERMINAL_PROMPT:'0', GIT_ALLOW_PROTOCOL:'file'};
 const run = (cmd, args, options = {}) => execFileSync(cmd, args, {cwd: root, env, stdio:'inherit', ...options});
 try {
-  for (const path of ['.agents/plugins/marketplace.json','.claude-plugin/marketplace.json','policy/legacy-entries.json','sources/knowledgebase.json']) {
-    await mkdir(dirname(join(root,path)), {recursive:true}); await cp(join(source,path),join(root,path));
-  }
-  for (const path of ['.agents/plugins/marketplace.json','.claude-plugin/marketplace.json']) {
-    const f=join(root,path), c=JSON.parse(await readFile(f)); c.plugins=c.plugins.filter(x=>x.name!=='knowledgebase'); await writeFile(f,JSON.stringify(c,null,2)+'\n');
-  }
+  await writeBootstrapFixture(source, root);
   async function release(version, marker) {
     const zips = {};
     for (const host of ['codex','claude-code']) {

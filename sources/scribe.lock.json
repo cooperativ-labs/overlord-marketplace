@@ -1,0 +1,24 @@
+{
+  "lockVersion": 1,
+  "plugin": "scribe",
+  "version": "0.1.0",
+  "sourceSha256": "4691ad9baca6a50e1847800e994b4b959f38bc44129e6d9c7e7f80eca6fbacb5",
+  "indexSha256": "b119c4071821df8fb5013bd1cb66ee17bc6ba5e2225eaeccd5c6819f1c6007ba",
+  "fetchedAt": "2026-12-08T02:20:59.434Z",
+  "hosts": {
+    "codex": {
+      "url": "https://scribe.ovld.ai/plugins/scribe-codex.zip",
+      "advertisedSha256": "d8a352f57049fdd402fe585591a1d0e1a209fbec62b7b48bf1692dac815037ac",
+      "zipSha256": "d8a352f57049fdd402fe585591a1d0e1a209fbec62b7b48bf1692dac815037ac",
+      "treeSha256": "57c8be98ab6af3ea236faf67e234d5f87857ea77cc5def0a9314f86c144a1eeb",
+      "fileCount": 5
+    },
+    "claude-code": {
+      "url": "https://scribe.ovld.ai/plugins/scribe-claude-code.zip",
+      "advertisedSha256": "3097ec6da02ec803659e4b5b87070743ada8c29a92facefba7ab9c62e4a47575",
+      "zipSha256": "3097ec6da02ec803659e4b5b87070743ada8c29a92facefba7ab9c62e4a47575",
+      "treeSha256": "c6d36a7426f6d19c0d346c0a6c61a9a813da73dec77893254cd7ef8a8bcec243",
+      "fileCount": 3
+    }
+  }
+}

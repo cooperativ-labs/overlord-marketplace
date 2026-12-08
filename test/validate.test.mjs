@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { writeBootstrapFixture } from '../scripts/lib/bootstrap-fixture.mjs';
 import { expectedEntry } from '../scripts/lib/catalog.mjs';
 import { sha256Hex } from '../scripts/lib/sources.mjs';
 import { validateRepo } from '../scripts/validate.mjs';
@@ -46,6 +47,24 @@ test('fixture copy of the bootstrap validates', async () => {
   const result = await validateRepo(repo.root);
   assert.deepEqual(result.errors, []);
   assert.equal(result.state, 'bootstrap');
+});
+
+test('bootstrap fixtures omit released plugins and keep the reviewed legacy entries', async () => {
+  const release = await fixtureRepo();
+  const bootstrap = await fixtureRepo();
+  const legacyEntry = { name: 'legacy', source: './legacy', description: 'Kept by policy' };
+  const leftover = { name: 'scribe', source: './plugins/claude-code/scribe' };
+
+  await release.edit(CODEX, catalog => { catalog.plugins.push({ name: 'scribe' }); });
+  await release.edit(CLAUDE, catalog => { catalog.plugins.push(leftover, legacyEntry); });
+  await release.edit(LEGACY, policy => { policy.entries.push({ host: 'claude-code', reason: 'Existing plugin', entry: legacyEntry }); });
+  await release.write('legacy/.claude-plugin/plugin.json', '{"name":"legacy"}');
+
+  await writeBootstrapFixture(release.root, bootstrap.root);
+  assert.deepEqual((await bootstrap.readJson(CODEX)).plugins, []);
+  assert.deepEqual((await bootstrap.readJson(CLAUDE)).plugins, [legacyEntry]);
+  assert.deepEqual(await bootstrap.readJson('legacy/.claude-plugin/plugin.json'), {name: 'legacy'});
+  assert.deepEqual((await validateRepo(bootstrap.root)).errors, []);
 });
 
 test('catalog name is exactly Overlord in both hosts', async () => {

@@ -1,18 +1,11 @@
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after } from 'node:test';
+import { writeBootstrapFixture } from '../scripts/lib/bootstrap-fixture.mjs';
 
 export const REPO_ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
-
-// Files a validation fixture copies from the real repository.
-const FIXTURE_FILES = [
-  '.agents/plugins/marketplace.json',
-  '.claude-plugin/marketplace.json',
-  'policy/legacy-entries.json',
-  'sources/knowledgebase.json',
-];
 
 const created = [];
 after(async () => {
@@ -22,17 +15,7 @@ after(async () => {
 export async function fixtureRepo() {
   const root = await mkdtemp(join(tmpdir(), 'ovld-marketplace-test-'));
   created.push(root);
-  for (const file of FIXTURE_FILES) {
-    await mkdir(dirname(join(root, file)), { recursive: true });
-    await cp(join(REPO_ROOT, file), join(root, file));
-  }
-  // Fixtures begin at bootstrap even when the checkout contains an ingested release.
-  for (const file of FIXTURE_FILES.slice(0, 2)) {
-    const path = join(root, file);
-    const catalog = JSON.parse(await readFile(path, 'utf8'));
-    catalog.plugins = catalog.plugins.filter((entry) => entry.name !== 'knowledgebase');
-    await writeFile(path, `${JSON.stringify(catalog, null, 2)}\n`);
-  }
+  await writeBootstrapFixture(REPO_ROOT, root);
   return {
     root,
     path: (file) => join(root, file),

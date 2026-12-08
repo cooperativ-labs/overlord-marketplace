@@ -14,7 +14,7 @@ Authoritative plan: Overlord `planning/feature-plans/coo-1232-git-plugin-marketp
 | --- | --- |
 | Marketplace name | `Overlord` in both catalogs. Case-sensitive: `@overlord` does not resolve. |
 | Hosts | `codex` (Codex CLI; desktop unverified) and `claude-code` (Claude Code CLI). |
-| Plugins | `knowledgebase` only. Overlord's own plugin and Scribe are out of scope. |
+| Plugins | Knowledgebase and Scribe Relay. |
 | Plugin ids | `knowledgebase@Overlord` and `scribe@Overlord` in both hosts. |
 | Surface policy | `remote-http-mcp-only`: skills, static assets and remote HTTPS MCP servers. |
 

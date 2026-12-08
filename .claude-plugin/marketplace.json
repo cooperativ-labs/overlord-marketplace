@@ -11,6 +11,12 @@
       "source": "./plugins/claude-code/knowledgebase",
       "description": "Search, read, and write your Knowledgebase knowledge graph.",
       "category": "productivity"
+    },
+    {
+      "name": "scribe",
+      "source": "./plugins/claude-code/scribe",
+      "description": "Find and read meeting transcripts from your linked Scribe for Mac library.",
+      "category": "productivity"
     }
   ]
 }
